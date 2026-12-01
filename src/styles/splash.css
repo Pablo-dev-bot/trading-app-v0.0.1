@@ -1,0 +1,9 @@
+/* Barra de carga indeterminada de la pantalla de bienvenida. */
+@keyframes splash-load {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}

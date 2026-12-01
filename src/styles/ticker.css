@@ -1,0 +1,16 @@
+/*
+ * Píldora compacta del EUR/USD en la barra superior: oculta mientras la tarjeta grande del panel
+ * está a la vista (atributo data-ticker-in-view en <html>), visible al bajar y en otras páginas.
+ */
+.compact-ticker {
+  transition:
+    opacity 0.3s ease,
+    translate 0.3s ease,
+    visibility 0.3s;
+}
+[data-ticker-in-view] .compact-ticker {
+  opacity: 0;
+  translate: 0 -6px;
+  visibility: hidden;
+  pointer-events: none;
+}

@@ -1,0 +1,74 @@
+/*
+ * Borde giratorio (tarjeta EUR/USD): un arco de un cuarto del borde, con cola que se desvanece,
+ * que da vueltas alrededor de la tarjeta. Su color (--border-glow) sigue la DIRECCIÓN DEL PRECIO
+ * del día (data-price-direction): verde si sube, rojo si baja, naranja si no cambia. Si no hay
+ * dirección, usa el color de la tendencia por noticias (--trend-glow).
+ * Un degradado cónico gira (animando el ángulo registrado con @property) y una máscara deja
+ * ver solo el anillo del borde. Con "reducir movimiento" el arco queda quieto.
+ */
+@property --border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes border-spin {
+  to {
+    --border-angle: 360deg;
+  }
+}
+
+.trend-border::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 2px; /* grosor del borde */
+  /* Color de la línea: dirección del precio; si no hay, tendencia por noticias. */
+  --neon: var(--border-glow, var(--trend-glow, transparent));
+  /*
+   * Solo se ilumina la PUNTA: el borde es transparente casi toda la vuelta y solo en el último
+   * ~10 % sube rápido al color y termina en un núcleo casi blanco (como un tubo de neón). Justo
+   * después de la punta el degradado vuelve a transparente, así el corte delantero es nítido.
+   * El resplandor (filter) sale solo de la parte visible, es decir, de la punta.
+   */
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0turn,
+    transparent 0.9turn,
+    color-mix(in srgb, var(--neon) 35%, transparent) 0.95turn,
+    var(--neon) 0.985turn,
+    color-mix(in srgb, var(--neon) 40%, white) 1turn
+  );
+  /* Solo el anillo: se resta el área de contenido al área total. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  /* Resplandor de neón sutil en tres capas (cerca, medio y difuso). */
+  filter: drop-shadow(0 0 1.5px var(--neon)) drop-shadow(0 0 5px var(--neon))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--neon) 55%, transparent));
+  animation: border-spin 4s linear infinite;
+}
+
+/* Color del borde según la dirección del precio del día. */
+[data-price-direction='up'] {
+  --border-glow: rgb(16 185 129);
+}
+[data-price-direction='down'] {
+  --border-glow: rgb(244 63 94);
+}
+[data-price-direction='flat'] {
+  --border-glow: rgb(249 115 22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trend-border::after {
+    animation: none;
+  }
+}

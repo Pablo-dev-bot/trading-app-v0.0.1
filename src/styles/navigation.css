@@ -1,0 +1,66 @@
+/*
+ * Indicador deslizante del enlace activo (MainNav): una pastilla de fondo que se mueve y cambia
+ * de ancho hasta el enlace de la página actual. data-instant desactiva la transición (primera
+ * colocación y cambios de tamaño de la ventana).
+ */
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.15);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.nav-indicator[data-instant] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicator {
+    transition: opacity 0.2s ease;
+  }
+}
+
+/*
+ * Enlaces de la barra de navegación: subrayado que crece desde el centro al pasar el cursor
+ * (o al enfocar con teclado), con el color de la dirección del precio del día (--border-glow)
+ * y un leve brillo neón. Sin precio todavía, usa un gris claro.
+ */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--border-glow, rgb(148 163 184));
+  box-shadow: 0 0 6px var(--border-glow, transparent);
+  transform: scaleX(0);
+  transition:
+    transform 0.25s ease-out,
+    background-color 1.2s ease;
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link::after {
+    transition: none;
+  }
+}

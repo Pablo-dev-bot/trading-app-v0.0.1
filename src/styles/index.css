@@ -1,0 +1,16 @@
+/*
+ * Punto de entrada de estilos. Tailwind v4 + hojas por tema (el orden importa: base primero).
+ *   base.css          tipografía, cuerpo y fondo
+ *   glass.css         tarjetas de vidrio, círculo por tendencia y barras
+ *   trend-border.css  borde neón giratorio (dirección del precio)
+ *   navigation.css    indicador deslizante y subrayado de la navegación
+ *   ticker.css        píldora compacta del EUR/USD
+ *   splash.css        pantalla de bienvenida
+ */
+@import 'tailwindcss';
+@import './base.css';
+@import './glass.css';
+@import './trend-border.css';
+@import './navigation.css';
+@import './ticker.css';
+@import './splash.css';
