@@ -110,7 +110,6 @@ export function NewsPage() {
           news={filtered}
           loading={loading}
           error={error}
-          failedSources={data?.failedSources ?? []}
           fetchedAt={data?.fetchedAt ?? null}
           onRefresh={refetch}
           emptyMessage="Ninguna noticia coincide con los filtros."

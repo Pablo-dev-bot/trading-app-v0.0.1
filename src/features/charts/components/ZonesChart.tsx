@@ -26,6 +26,7 @@ import {
 } from '@/features/charts/lib/chartData'
 import type { ForecastResult } from '@/features/forecast/lib/forecast'
 import { Skeleton } from '@/shared/ui/Card'
+import { InfoNote } from '@/shared/ui/InfoNote'
 
 interface ZonesChartProps {
   prices: PriceApiResponse | null
@@ -312,11 +313,11 @@ export function ZonesChart({ prices, forecast, loading, error }: ZonesChartProps
         <span ref={legendRef} />
       </p>
       <div ref={containerRef} className="h-[420px] w-full sm:h-[520px] lg:h-[600px]" />
-      <p className="text-xs text-slate-500">
+      <InfoNote label="Sobre este gráfico">
         Velas de {prices.source} (actualización cada 5 min; pueden ir unos minutos por detrás del gráfico en vivo).
         Las líneas se recalculan solas con cada actualización. Horas en zona America/Bogotá.
         {!forecast && ' Sin pronóstico todavía: solo se muestran las velas.'}
-      </p>
+      </InfoNote>
     </div>
   )
 }

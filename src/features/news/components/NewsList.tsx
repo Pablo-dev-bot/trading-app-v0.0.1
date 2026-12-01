@@ -7,7 +7,6 @@ interface NewsListProps {
   news: ClassifiedNews[]
   loading: boolean
   error: string | null
-  failedSources: string[]
   fetchedAt: string | null
   onRefresh: () => void
   /** Número máximo de noticias a mostrar (por defecto, todas). */
@@ -72,7 +71,6 @@ export function NewsList({
   news,
   loading,
   error,
-  failedSources,
   fetchedAt,
   onRefresh,
   limit,
@@ -97,12 +95,6 @@ export function NewsList({
     <Card title="Noticias EUR/USD" action={refreshButton} className="h-full">
       {fetchedAt && (
         <p className="mb-3 text-xs text-slate-500">Actualizado: {formatTime(fetchedAt)} (hora Bogotá)</p>
-      )}
-
-      {failedSources.length > 0 && (
-        <p className="mb-3 rounded-lg border border-amber-900 bg-amber-950/40 p-2 text-xs text-amber-300">
-          No se pudieron leer: {failedSources.join(', ')}.
-        </p>
       )}
 
       {error && (

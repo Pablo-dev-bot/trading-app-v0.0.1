@@ -90,7 +90,6 @@ export function DashboardPage() {
           <RiLightbulbFlashLine size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-sky-300" />
           <span>
             Si ambas lecturas coinciden, la señal es más consistente.
-            <span className="text-sky-300/70"> (La comparación la haces tú: la app no puede leer los datos del widget).</span>
           </span>
         </p>
       </section>
@@ -124,7 +123,6 @@ export function DashboardPage() {
             news={classified}
             loading={loading}
             error={error}
-            failedSources={data?.failedSources ?? []}
             fetchedAt={data?.fetchedAt ?? null}
             onRefresh={refetch}
             limit={10}

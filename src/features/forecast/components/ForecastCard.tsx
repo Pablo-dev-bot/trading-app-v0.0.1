@@ -17,6 +17,7 @@ import {
 } from '@/features/forecast/lib/forecast'
 import type { TrackingStats } from '@/features/tracking/lib/tracking'
 import { Card, Skeleton } from '@/shared/ui/Card'
+import { InfoNote } from '@/shared/ui/InfoNote'
 
 interface ForecastCardProps {
   forecast: ForecastResult | null
@@ -48,15 +49,8 @@ const TREND_STYLE = {
 
 /** Tarjeta "Zonas probables": rangos por volatilidad, niveles, objetivos y técnica propia. */
 export function ForecastCard({ forecast, prices, loading, error, onRetry, stats }: ForecastCardProps) {
-  const source = prices ? (
-    <span className="text-xs text-slate-500">
-      Fuente: {prices.source}
-      {prices.failedSources.length > 0 && ` (falló ${prices.failedSources.join(', ')})`}
-    </span>
-  ) : null
-
   return (
-    <Card title="Zonas probables (EUR/USD)" action={source}>
+    <Card title="Zonas probables (EUR/USD)">
       {loading && !forecast ? (
         <ForecastSkeleton />
       ) : error && !forecast ? (
@@ -68,7 +62,7 @@ export function ForecastCard({ forecast, prices, loading, error, onRetry, stats 
         </div>
       ) : forecast ? (
         <>
-          <ForecastBody forecast={forecast} />
+          <ForecastBody forecast={forecast} source={prices?.source} />
           {stats && <TrackRecordSummary stats={stats} />}
         </>
       ) : (
@@ -78,7 +72,7 @@ export function ForecastCard({ forecast, prices, loading, error, onRetry, stats 
   )
 }
 
-function ForecastBody({ forecast: f }: { forecast: ForecastResult }) {
+function ForecastBody({ forecast: f, source }: { forecast: ForecastResult; source: string | undefined }) {
   return (
     <div className="space-y-5">
       {/* Cifras clave */}
@@ -164,13 +158,13 @@ function ForecastBody({ forecast: f }: { forecast: ForecastResult }) {
         </ul>
       )}
 
-      <p className="text-xs text-slate-500">
-        Probabilidades calculadas con un modelo de paseo aleatorio sin tendencia y la volatilidad de los últimos
-        20 días: no incluyen el sesgo de las noticias ni eventos inesperados.{' '}
+      <InfoNote>
+        {source && `Precios de ${source}. `}Probabilidades calculadas con un modelo de paseo aleatorio sin tendencia y la
+        volatilidad de los últimos 20 días: no incluyen el sesgo de las noticias ni eventos inesperados.{' '}
         <Link to="/metodologia#zonas" className="text-sky-400 hover:underline">
           Ver fórmulas
         </Link>
-      </p>
+      </InfoNote>
     </div>
   )
 }
@@ -194,8 +188,7 @@ function RangeBlock({ ranges, price }: { ranges: HorizonRanges; price: number })
   return (
     <div className="glass-inset rounded-xl p-3">
       <p className="text-sm font-medium text-slate-200">
-        {horizon.label}{' '}
-        <span className="text-xs font-normal text-slate-500">(t = {horizon.days.toFixed(2)} días)</span>
+        {horizon.label}
       </p>
       <div className="relative mt-3 h-3 rounded-full bg-white/10" aria-hidden="true">
         <div

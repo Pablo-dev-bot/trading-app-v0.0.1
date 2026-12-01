@@ -1,6 +1,7 @@
 import type { VerdictResult } from '@/shared/types'
 import { Card, Skeleton } from '@/shared/ui/Card'
 import { VERDICT_META } from './verdictMeta'
+import { InfoNote } from '@/shared/ui/InfoNote'
 
 interface VerdictCardProps {
   result: VerdictResult | null
@@ -72,10 +73,10 @@ function VerdictBody({ result }: { result: VerdictResult }) {
         ))}
       </ul>
 
-      <p className="mt-auto text-xs text-slate-500">
+      <InfoNote className="mt-auto">
         Positivo para el EUR/USD = favorece al euro; negativo = favorece al dólar. Clasificación por
         palabras clave en los titulares.
-      </p>
+      </InfoNote>
     </div>
   )
 }

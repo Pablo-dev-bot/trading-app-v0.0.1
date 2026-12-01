@@ -14,6 +14,7 @@ import {
   type Interval,
 } from '@/features/sessions/lib/sessions'
 import { Card } from '@/shared/ui/Card'
+import { InfoNote } from '@/shared/ui/InfoNote'
 
 const DAY_MS = 86_400_000
 
@@ -193,10 +194,10 @@ export function MarketSessions() {
           </ol>
         </section>
       </div>
-      <p className="mt-3 text-xs text-slate-500">
+      <InfoNote label="Sobre los horarios" className="mt-3">
         Horarios habituales de cada centro en su hora local, convertidos a Bogotá con el horario de verano de cada
         país. Las decisiones de la Fed y del BCE solo ocurren en días de reunión; consulta el calendario económico.
-      </p>
+      </InfoNote>
     </Card>
   )
 }
