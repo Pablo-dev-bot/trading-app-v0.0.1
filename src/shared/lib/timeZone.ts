@@ -68,6 +68,7 @@ const CITY_ES: Record<string, string> = {
   'America/El_Salvador': 'El Salvador',
   'America/La_Paz': 'La Paz',
   'America/Bahia_Banderas': 'Bahía de Banderas',
+  'America/Cancun': 'Cancún',
   'Europe/London': 'Londres',
   'Europe/Paris': 'París',
   'Europe/Berlin': 'Berlín',
@@ -138,6 +139,10 @@ export interface TimeZoneOption {
   /** "Bogotá (UTC−5)" */
   label: string
   offset: number
+  /** País (si se conoce), para mostrarlo y buscar: "Colombia". */
+  country?: string
+  /** Texto normalizado para la búsqueda (ciudad, país, región, identificador y desfase). */
+  search: string
 }
 
 export interface TimeZoneGroup {
@@ -156,6 +161,106 @@ const REGION_ES: Record<string, string> = {
   Indian: 'Índico',
   Antarctica: 'Antártida',
   Arctic: 'Ártico',
+}
+
+/**
+ * País de las zonas más consultadas (Intl no lo ofrece). Sirve para buscar "Colombia", "España"…
+ * Las zonas que no estén aquí se encuentran igual por ciudad, región o desfase.
+ */
+const COUNTRY_ES: Record<string, string> = {
+  'America/Bogota': 'Colombia',
+  'America/Mexico_City': 'México',
+  'America/Cancun': 'México',
+  'America/Monterrey': 'México',
+  'America/Tijuana': 'México',
+  'America/Lima': 'Perú',
+  'America/Guayaquil': 'Ecuador',
+  'America/Caracas': 'Venezuela',
+  'America/Santiago': 'Chile',
+  'America/Argentina/Buenos_Aires': 'Argentina',
+  'America/Montevideo': 'Uruguay',
+  'America/Asuncion': 'Paraguay',
+  'America/La_Paz': 'Bolivia',
+  'America/Sao_Paulo': 'Brasil',
+  'America/Panama': 'Panamá',
+  'America/Costa_Rica': 'Costa Rica',
+  'America/Managua': 'Nicaragua',
+  'America/Tegucigalpa': 'Honduras',
+  'America/El_Salvador': 'El Salvador',
+  'America/Guatemala': 'Guatemala',
+  'America/Havana': 'Cuba',
+  'America/Santo_Domingo': 'República Dominicana',
+  'America/Puerto_Rico': 'Puerto Rico',
+  'America/New_York': 'Estados Unidos',
+  'America/Chicago': 'Estados Unidos',
+  'America/Denver': 'Estados Unidos',
+  'America/Phoenix': 'Estados Unidos',
+  'America/Los_Angeles': 'Estados Unidos',
+  'America/Anchorage': 'Estados Unidos',
+  'Pacific/Honolulu': 'Estados Unidos',
+  'America/Toronto': 'Canadá',
+  'America/Vancouver': 'Canadá',
+  'Europe/Madrid': 'España',
+  'Atlantic/Canary': 'España',
+  'Europe/Lisbon': 'Portugal',
+  'Europe/London': 'Reino Unido',
+  'Europe/Dublin': 'Irlanda',
+  'Europe/Paris': 'Francia',
+  'Europe/Berlin': 'Alemania',
+  'Europe/Rome': 'Italia',
+  'Europe/Amsterdam': 'Países Bajos',
+  'Europe/Brussels': 'Bélgica',
+  'Europe/Zurich': 'Suiza',
+  'Europe/Vienna': 'Austria',
+  'Europe/Stockholm': 'Suecia',
+  'Europe/Oslo': 'Noruega',
+  'Europe/Copenhagen': 'Dinamarca',
+  'Europe/Warsaw': 'Polonia',
+  'Europe/Prague': 'Chequia',
+  'Europe/Athens': 'Grecia',
+  'Europe/Istanbul': 'Turquía',
+  'Europe/Moscow': 'Rusia',
+  'Asia/Tokyo': 'Japón',
+  'Asia/Shanghai': 'China',
+  'Asia/Hong_Kong': 'Hong Kong',
+  'Asia/Singapore': 'Singapur',
+  'Asia/Seoul': 'Corea del Sur',
+  'Asia/Kolkata': 'India',
+  'Asia/Dubai': 'Emiratos Árabes Unidos',
+  'Asia/Jerusalem': 'Israel',
+  'Australia/Sydney': 'Australia',
+  'Pacific/Auckland': 'Nueva Zelanda',
+  'Africa/Johannesburg': 'Sudáfrica',
+  'Africa/Cairo': 'Egipto',
+  'Africa/Lagos': 'Nigeria',
+}
+
+/** Minúsculas y sin tildes, para comparar búsquedas ("bogota" encuentra "Bogotá"). */
+export function normalizeSearch(text: string): string {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+}
+
+/** Variantes del desfase para buscar: "utc-5 gmt-5 -5 -05:00" (con guion normal). */
+function offsetSearchTerms(minutes: number): string {
+  const label = formatUtcOffset(minutes).replace('−', '-') // "UTC-5", "UTC+5:30", "UTC"
+  const short = label.replace('UTC', '') // "-5"
+  const sign = minutes < 0 ? '-' : '+'
+  const abs = Math.abs(minutes)
+  const long = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`
+  return `${label} ${label.replace('UTC', 'GMT')} ${short} ${long}`
+}
+
+/**
+ * Filtra las zonas por texto. Cada palabra de la búsqueda debe aparecer (en cualquier orden) en la
+ * ciudad, el país, la región, el identificador IANA o el desfase, sin tildes ni mayúsculas.
+ * Devuelve solo los grupos con resultados.
+ */
+export function filterTimeZoneGroups(groups: readonly TimeZoneGroup[], query: string): TimeZoneGroup[] {
+  const words = normalizeSearch(query).split(/\s+/).filter(Boolean)
+  if (words.length === 0) return [...groups]
+  return groups
+    .map((g) => ({ ...g, options: g.options.filter((o) => words.every((w) => o.search.includes(w))) }))
+    .filter((g) => g.options.length > 0)
 }
 
 /** Zonas que conoce el navegador (o una lista mínima si no admite Intl.supportedValuesOf). */
@@ -178,7 +283,12 @@ export function timeZoneGroups(extra: readonly string[] = [], date: Date = new D
     const prefix = id.includes('/') ? (id.split('/')[0] ?? '') : ''
     const region = REGION_ES[prefix] ?? 'Otras'
     const offset = utcOffsetMinutes(id, date)
-    const option = { id, offset, label: `${timeZoneCity(id)} (${formatUtcOffset(offset)})` }
+    const country = COUNTRY_ES[id]
+    const label = `${timeZoneCity(id)} (${formatUtcOffset(offset)})`
+    const search = normalizeSearch(
+      `${label} ${country ?? ''} ${region} ${id.replace(/_/g, ' ')} ${offsetSearchTerms(offset)}`,
+    )
+    const option: TimeZoneOption = { id, offset, label, search, ...(country ? { country } : {}) }
     const list = groups.get(region)
     if (list) list.push(option)
     else groups.set(region, [option])

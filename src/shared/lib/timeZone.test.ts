@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  filterTimeZoneGroups,
   formatUtcOffset,
   isValidTimeZone,
   timeZoneCity,
@@ -63,6 +64,36 @@ describe('tradingViewTimeZone', () => {
     )
     // Ceuta (horario europeo central con verano) → una zona europea central.
     expect(utcOffsetMinutes(tradingViewTimeZone('Africa/Ceuta', WINTER), SUMMER)).toBe(120)
+  })
+})
+
+describe('filterTimeZoneGroups', () => {
+  const groups = timeZoneGroups([], WINTER)
+  const ids = (query: string) => filterTimeZoneGroups(groups, query).flatMap((g) => g.options.map((o) => o.id))
+
+  it('busca por ciudad sin tildes ni mayúsculas', () => {
+    expect(ids('bogota')).toContain('America/Bogota')
+    expect(ids('CIUDAD DE MEXICO')).toContain('America/Mexico_City')
+  })
+
+  it('busca por país', () => {
+    expect(ids('colombia')).toEqual(['America/Bogota'])
+    expect(ids('España')).toContain('Europe/Madrid')
+  })
+
+  it('busca por desfase en varios formatos', () => {
+    expect(ids('utc-5')).toContain('America/Bogota')
+    expect(ids('-05:00')).toContain('America/Bogota')
+    expect(ids('gmt+1')).toContain('Europe/Madrid')
+  })
+
+  it('combina palabras en cualquier orden y quita grupos vacíos', () => {
+    expect(ids('europa madrid')).toEqual(['Europe/Madrid'])
+    expect(filterTimeZoneGroups(groups, 'zzzz')).toEqual([])
+  })
+
+  it('sin búsqueda devuelve todo', () => {
+    expect(filterTimeZoneGroups(groups, '  ')).toHaveLength(groups.length)
   })
 })
 

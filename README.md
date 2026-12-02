@@ -251,8 +251,8 @@ sombreado.
 
 **8. Zona horaria del usuario** (`src/shared/lib/timeZone.ts`, `src/shared/hooks/useTimeZone.ts`) — todas
 las horas (reloj, horas clave, precio en vivo, noticias, gráfico con zonas y gráfico de TradingView) se
-muestran en la zona horaria del dispositivo, detectada con `Intl` (sin APIs ni permisos). El selector de la
-tarjeta de sesiones permite elegir otra; la elección se guarda en el navegador (`localStorage`) y
+muestran en la zona horaria del dispositivo, detectada con `Intl` (sin APIs ni permisos). El selector con buscador de la
+tarjeta de sesiones (busca por ciudad, país o desfase: «bogota», «españa», «utc-5») permite elegir otra; la elección se guarda en el navegador (`localStorage`) y
 «Auto» vuelve a la del dispositivo. TradingView solo admite una lista cerrada de zonas: si la tuya no está,
 se usa una equivalente con el mismo desfase y el mismo horario de verano. Solo cambia cómo se muestran
 las horas: sesiones, velas diarias (00:00 UTC) y aciertos se calculan con las horas reales de cada mercado.
