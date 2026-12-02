@@ -17,6 +17,7 @@ import {
 } from '@/features/sessions/lib/sessions'
 import { Card } from '@/shared/ui/Card'
 import { InfoNote } from '@/shared/ui/InfoNote'
+import { RollingDigits } from '@/shared/ui/RollingDigits'
 
 const DAY_MS = 86_400_000
 
@@ -93,7 +94,10 @@ export function MarketSessions() {
         <section aria-label="Sesiones de hoy" className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-3xl font-semibold tabular-nums text-slate-100">{fmtClock.format(now)}</p>
+              {/* Reloj con dígitos que ruedan al cambiar (cada minuto o al cambiar de zona horaria) */}
+              <p className="text-3xl font-semibold tabular-nums text-slate-100">
+                <RollingDigits value={fmtClock.format(now)} />
+              </p>
               <p className="text-xs capitalize text-slate-400">{dateTimeFormat(timeZone, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)} · {city} (
                 {offsetLabel})</p>
             </div>
