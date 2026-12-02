@@ -7,12 +7,14 @@ interface VerdictCardProps {
   result: VerdictResult | null
   loading: boolean
   error: string | null
+  /** Clases extra para la tarjeta (p. ej. esquinas dentro de un bento). */
+  className?: string
 }
 
 /** Tarjeta "Lectura por noticias (FX Pulse)". */
-export function VerdictCard({ result, loading, error }: VerdictCardProps) {
+export function VerdictCard({ result, loading, error, className = '' }: VerdictCardProps) {
   return (
-    <Card title="Lectura por noticias (FX Pulse)" className="h-full">
+    <Card title="Lectura por noticias (FX Pulse)" className={`h-full ${className}`}>
       {loading && !result ? (
         <VerdictSkeleton />
       ) : error && !result ? (

@@ -1,4 +1,4 @@
-import { RiArrowRightLine, RiLightbulbFlashLine } from '@remixicon/react'
+import { RiArrowLeftRightLine, RiArrowRightLine, RiLightbulbFlashLine } from '@remixicon/react'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useKeyboardShortcut } from '@/shared/hooks/useKeyboardShortcut'
@@ -137,15 +137,32 @@ export function DashboardPage() {
       <MarketTicker prices={prices.data} loading={prices.loading} error={prices.error} />
 
       {/* Arriba: las dos lecturas para comparar */}
-      <section aria-label="Lecturas del mercado" className="space-y-2">
-        <div className="grid gap-4 md:grid-cols-2">
-          <VerdictCard result={verdict} loading={loading} error={error} />
-          <Card title="Lectura técnica (TradingView)" className="h-full">
+      {/*
+        Bento: las dos lecturas y la pista forman un solo bloque. Separación fina (gap-1.5),
+        esquinas exteriores redondeadas y las interiores casi rectas, para que se lea como una pieza.
+        Móvil: apiladas; desde md: dos columnas arriba y la pista a todo el ancho abajo.
+      */}
+      <section aria-label="Lecturas del mercado" className="grid gap-1.5">
+        <div className="relative grid gap-1.5 md:grid-cols-2">
+          <VerdictCard
+            result={verdict}
+            loading={loading}
+            error={error}
+            className="rounded-b-md md:rounded-r-md md:rounded-bl-md"
+          />
+          <Card title="Lectura técnica (TradingView)" className="h-full rounded-md md:rounded-tr-2xl">
             <TradingViewTechnical />
           </Card>
+          {/* Unión entre las dos lecturas (decorativa) */}
+          <span
+            aria-hidden="true"
+            className="glass-float absolute left-1/2 top-1/2 z-10 hidden size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 text-slate-300 shadow-lg shadow-black/40 md:flex"
+          >
+            <RiArrowLeftRightLine size={16} />
+          </span>
         </div>
-        <p className="flex items-start justify-center gap-2 rounded-lg border border-sky-900/60 bg-sky-950/30 px-3 py-2 text-center text-sm text-sky-200">
-          <RiLightbulbFlashLine size={16} aria-hidden="true" className="shrink-0 mt-0.5 text-sky-300" />
+        <p className="glass flex items-center justify-center gap-2 rounded-md rounded-b-2xl px-4 py-2.5 text-center text-sm text-slate-300">
+          <RiLightbulbFlashLine size={16} aria-hidden="true" className="shrink-0 text-amber-300" />
           <span>Si ambas lecturas coinciden, la señal es más consistente.</span>
         </p>
       </section>
