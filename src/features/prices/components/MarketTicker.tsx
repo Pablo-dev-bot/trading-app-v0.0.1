@@ -4,6 +4,7 @@ import { dailyQuote, type DailyQuote } from '@/features/prices/lib/quote'
 import { Skeleton } from '@/shared/ui/Card'
 import { changeText, DIRECTION_ICON, DIRECTION_STYLE, fmtPrice, quoteStatusText } from './quoteStyle'
 import { TrendBorder } from '@/shared/ui/TrendBorder'
+import { useTimeZone } from '@/shared/hooks/useTimeZone'
 
 interface MarketTickerProps {
   prices: PriceApiResponse | null
@@ -86,6 +87,7 @@ export function MarketTicker({ prices, loading, error }: MarketTickerProps) {
 }
 
 function QuoteBody({ quote, prices }: { quote: DailyQuote; prices: PriceApiResponse }) {
+  const { timeZone } = useTimeZone()
   const style = DIRECTION_STYLE[quote.direction]
   const Icon = DIRECTION_ICON[quote.direction]
 
@@ -107,7 +109,7 @@ function QuoteBody({ quote, prices }: { quote: DailyQuote; prices: PriceApiRespo
         <Stat label="Máximo" value={quote.high === null ? '—' : fmtPrice(quote.high)} />
         <Stat label="Mínimo" value={quote.low === null ? '—' : fmtPrice(quote.low)} />
         <Stat label="Cierre anterior" value={fmtPrice(quote.previousClose)} />
-        <p className="col-span-3 text-slate-500 sm:col-span-4">{quoteStatusText(quote, prices)}</p>
+        <p className="col-span-3 text-slate-500 sm:col-span-4">{quoteStatusText(quote, prices, timeZone)}</p>
       </dl>
     </>
   )

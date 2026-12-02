@@ -3,6 +3,7 @@
  * (tarjeta grande del panel y píldora compacta de la barra superior).
  */
 import { RiArrowDownSFill, RiArrowUpSFill, RiSubtractLine } from '@remixicon/react'
+import { dateTimeFormat, timeZoneCity } from '@/shared/lib/timeZone'
 import type { PriceApiResponse } from '@/shared/types'
 import type { DailyQuote, QuoteDirection } from '@/features/prices/lib/quote'
 
@@ -26,18 +27,13 @@ export function changeText(quote: DailyQuote): string {
   return `${signed(quote.change, 4)} (${signed(quote.changePercent, 2)} %) · ${signed(quote.changePips, 0)} pips`
 }
 
-const timeFormatter = new Intl.DateTimeFormat('es-CO', {
-  timeZone: 'America/Bogota',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
 const dayFormatter = new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short' })
 
 /** "En vivo · 11:40 (Bogotá) · Yahoo Finance" o "Sesión del viernes… · mercado cerrado". */
-export function quoteStatusText(quote: DailyQuote, prices: PriceApiResponse): string {
+export function quoteStatusText(quote: DailyQuote, prices: PriceApiResponse, timeZone: string): string {
   if (quote.live) {
-    return `En vivo · ${timeFormatter.format(new Date(prices.lastPriceAt))} (Bogotá) · ${prices.source}`
+    const time = dateTimeFormat(timeZone, { hour: '2-digit', minute: '2-digit', hour12: false })
+    return `En vivo · ${time.format(new Date(prices.lastPriceAt))} (${timeZoneCity(timeZone)}) · ${prices.source}`
   }
   const day = dayFormatter.format(new Date(`${quote.sessionDate}T00:00:00Z`))
   return `Sesión del ${day} · mercado cerrado · ${prices.source}`

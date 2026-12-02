@@ -3,13 +3,12 @@
  *
  * Cada sesión se define en la HORA LOCAL de su centro financiero y se convierte con la zona
  * horaria IANA correspondiente, así que los cambios de horario de verano (Londres, Nueva York,
- * Sídney) se aplican solos. Bogotá no tiene horario de verano (UTC−5 todo el año).
+ * Sídney) se aplican solos. Para mostrarlas se convierten a la zona horaria del usuario
+ * (ver shared/hooks/useTimeZone).
  *
  * El mercado forex abre el domingo a las 17:00 de Nueva York y cierra el viernes a las 17:00
  * de Nueva York.
  */
-
-export const DISPLAY_TZ = 'America/Bogota'
 
 export type SessionId = 'SYDNEY' | 'TOKYO' | 'LONDON' | 'NEW_YORK'
 
@@ -40,7 +39,7 @@ export interface KeyTimeDef {
   city: string
 }
 
-/** Horas clave para el EUR/USD (en hora local de su centro; se convierten a Bogotá). */
+/** Horas clave para el EUR/USD (en hora local de su centro; se muestran en la zona del usuario). */
 export const KEY_TIMES: readonly KeyTimeDef[] = [
   {
     id: 'london-open',
@@ -153,7 +152,7 @@ export function zonedParts(date: Date, timeZone: string): ZonedParts {
   }
 }
 
-/** Desfase (ms) de una zona respecto a UTC en un instante dado (p. ej. Bogotá = −5 h). */
+/** Desfase (ms) de una zona respecto a UTC en un instante dado (p. ej. America/Bogota = −5 h). */
 export function timeZoneOffset(date: Date, timeZone: string): number {
   const p = zonedParts(date, timeZone)
   const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)

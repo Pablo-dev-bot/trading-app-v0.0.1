@@ -27,6 +27,7 @@ import {
 import type { ForecastResult } from '@/features/forecast/lib/forecast'
 import { Skeleton } from '@/shared/ui/Card'
 import { InfoNote } from '@/shared/ui/InfoNote'
+import { useTimeZone } from '@/shared/hooks/useTimeZone'
 
 interface ZonesChartProps {
   prices: PriceApiResponse | null
@@ -68,9 +69,9 @@ const LINE_STYLE: Record<ZoneLineKind, { color: string; lineWidth: 1 | 2; lineSt
 
 /*
  * --- Fechas ---
- * El gráfico trabaja en UTC. En la vista de 1 hora mostramos la hora de Bogotá; en la diaria
- * mostramos la fecha UTC de la vela (una vela diaria empieza a las 00:00 UTC, que en Bogotá
- * sería el día anterior a las 19:00 y confundiría).
+ * El gráfico trabaja en UTC. En la vista de 1 hora mostramos la hora en la zona del usuario; en
+ * la diaria mostramos la fecha UTC de la vela (una vela diaria empieza a las 00:00 UTC, que en
+ * América sería el día anterior por la tarde y confundiría).
  */
 interface Formatters {
   tick: Intl.DateTimeFormat
@@ -79,8 +80,8 @@ interface Formatters {
   full: Intl.DateTimeFormat
 }
 
-function makeFormatters(timeframe: Timeframe): Formatters {
-  const timeZone = timeframe === '1H' ? 'America/Bogota' : 'UTC'
+function makeFormatters(timeframe: Timeframe, userTimeZone: string): Formatters {
+  const timeZone = timeframe === '1H' ? userTimeZone : 'UTC'
   return {
     tick: new Intl.DateTimeFormat('es-CO', { timeZone, day: 'numeric', month: 'short' }),
     time: new Intl.DateTimeFormat('es-CO', { timeZone, hour: '2-digit', minute: '2-digit', hour12: false }),
@@ -95,8 +96,8 @@ function makeFormatters(timeframe: Timeframe): Formatters {
 }
 
 /** Opciones de formato del eje de tiempo para la temporalidad elegida. */
-function timeAxisOptions(timeframe: Timeframe) {
-  const f = makeFormatters(timeframe)
+function timeAxisOptions(timeframe: Timeframe, timeZone: string) {
+  const f = makeFormatters(timeframe, timeZone)
   return {
     timeScale: {
       timeVisible: timeframe === '1H',
@@ -123,6 +124,7 @@ function toDate(time: Time): Date {
 /** Gráfico de velas (Lightweight Charts) con las zonas de FX Pulse dibujadas automáticamente. */
 export function ZonesChart({ prices, forecast, loading, error }: ZonesChartProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('1H')
+  const { timeZone, city } = useTimeZone()
   const containerRef = useRef<HTMLDivElement>(null)
   const legendRef = useRef<HTMLSpanElement>(null)
   const chartRef = useRef<IChartApi | null>(null)
@@ -205,7 +207,7 @@ export function ZonesChart({ prices, forecast, loading, error }: ZonesChartProps
         return
       }
       const timeframe = legend.dataset.timeframe === '1D' ? '1D' : '1H'
-      const when = makeFormatters(timeframe).full.format(toDate(param.time))
+      const when = makeFormatters(timeframe, legend.dataset.timeZone ?? 'UTC').full.format(toDate(param.time))
       legend.textContent = `${when} · A ${bar.open.toFixed(4)} · Máx ${bar.high.toFixed(4)} · Mín ${bar.low.toFixed(4)} · C ${bar.close.toFixed(4)}`
     }
     chart.subscribeCrosshairMove(onMove)
@@ -229,7 +231,7 @@ export function ZonesChart({ prices, forecast, loading, error }: ZonesChartProps
     const chart = chartRef.current
     if (!chart || !prices) return
     const candles = candlesFor(prices, timeframe)
-    chart.applyOptions(timeAxisOptions(timeframe))
+    chart.applyOptions(timeAxisOptions(timeframe, timeZone))
     const asTime = <T extends { time: number }>(rows: T[]) => rows.map((r) => ({ ...r, time: r.time as UTCTimestamp }))
 
     candleRef.current?.setData(asTime(candles))
@@ -240,8 +242,11 @@ export function ZonesChart({ prices, forecast, loading, error }: ZonesChartProps
     // Muestra las últimas N velas con un pequeño margen a la derecha.
     const last = candles.length - 1
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, last - VISIBLE_BARS[timeframe]), to: last + 5 })
-    if (legendRef.current) legendRef.current.dataset.timeframe = timeframe
-  }, [prices, timeframe])
+    if (legendRef.current) {
+      legendRef.current.dataset.timeframe = timeframe
+      legendRef.current.dataset.timeZone = timeZone
+    }
+  }, [prices, timeframe, timeZone])
 
   // 3. Líneas de las zonas: se reemplazan cada vez que cambia el pronóstico.
   useEffect(() => {
@@ -315,7 +320,7 @@ export function ZonesChart({ prices, forecast, loading, error }: ZonesChartProps
       <div ref={containerRef} className="h-[420px] w-full sm:h-[520px] lg:h-[600px]" />
       <InfoNote label="Sobre este gráfico">
         Velas de {prices.source} (actualización cada 5 min; pueden ir unos minutos por detrás del gráfico en vivo).
-        Las líneas se recalculan solas con cada actualización. Horas en zona America/Bogotá.
+        Las líneas se recalculan solas con cada actualización. Horas de la vista de 1 hora en tu zona horaria ({city}); la vista diaria usa la fecha UTC de cada vela.
         {!forecast && ' Sin pronóstico todavía: solo se muestran las velas.'}
       </InfoNote>
     </div>

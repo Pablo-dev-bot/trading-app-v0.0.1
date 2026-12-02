@@ -67,8 +67,9 @@ src/
     charts/                   # TradingViewChart/Technical, ZonesChart; lib: chartData.ts
     sessions/                 # MarketSessions; lib: sessions.ts (sesiones y zonas horarias con DST)
   shared/                     # Reutilizable y sin lógica de negocio
-    ui/                       #   Card/Skeleton, TradingViewLogo
-    hooks/                    #   useJsonResource, useAutoRefresh, useNow, useGlassOrbFollow
+    ui/                       #   Card/Skeleton, InfoNote, TrendBorder, TimeZoneSelect, TradingViewLogo
+    hooks/                    #   useJsonResource, useAutoRefresh, useNow, useGlassOrbFollow, useTimeZone
+    lib/timeZone.ts           #   zonas horarias: detección, nombres, desfase UTC, equivalencia TradingView
     types/index.ts            #   tipos compartidos por frontend y backend
   styles/                     # index.css (entrada) + base, glass, trend-border, navigation, ticker, splash
 vercel.json                   # rewrites de la SPA
@@ -231,7 +232,7 @@ La app vuelve a pedir noticias y precios **cada 5 minutos** (`useAutoRefresh`, e
 oculta): el veredicto, las zonas y las líneas del gráfico se recalculan solos. Las líneas son solo una
 referencia visual: la app no ejecuta órdenes. Lightweight Charts se carga bajo demanda (`React.lazy`).
 
-**7. Sesiones del mercado** (`src/features/sessions/lib/sessions.ts`, tarjeta en el panel) — reloj en hora de Bogotá,
+**7. Sesiones del mercado** (`src/features/sessions/lib/sessions.ts`, tarjeta en el panel) — reloj en tu zona horaria,
 estado de las sesiones de Sídney, Tokio, Londres y Nueva York (abierta/cerrada con cuenta regresiva),
 una línea de 24 h con la hora actual y el **solapamiento Londres–Nueva York** (la franja de más liquidez
 del EUR/USD), y las horas clave: apertura de Londres, datos de la eurozona, datos de EE.UU., decisión
@@ -239,6 +240,14 @@ del BCE, fixing de Londres, decisión de la Fed y cierre diario del forex.
 
 Cada horario se define en la hora local de su centro y se convierte con su zona horaria IANA, así que
 los cambios de horario de verano se aplican solos (en diciembre el solapamiento es 08:00–12:00 en
-Bogotá; en verano del hemisferio norte, 07:00–11:00). El forex abre el domingo a las 17:00 y cierra el
+Bogotá y 14:00–18:00 en Madrid). El forex abre el domingo a las 17:00 y cierra el
 viernes a las 17:00 de Nueva York. En el gráfico con zonas (vista de 1 hora) el solapamiento aparece
 sombreado.
+
+**8. Zona horaria del usuario** (`src/shared/lib/timeZone.ts`, `src/shared/hooks/useTimeZone.ts`) — todas
+las horas (reloj, horas clave, precio en vivo, noticias, gráfico con zonas y gráfico de TradingView) se
+muestran en la zona horaria del dispositivo, detectada con `Intl` (sin APIs ni permisos). El selector de la
+tarjeta de sesiones permite elegir otra; la elección se guarda en el navegador (`localStorage`) y
+«Auto» vuelve a la del dispositivo. TradingView solo admite una lista cerrada de zonas: si la tuya no está,
+se usa una equivalente con el mismo desfase y el mismo horario de verano. Solo cambia cómo se muestran
+las horas: sesiones, velas diarias (00:00 UTC) y aciertos se calculan con las horas reales de cada mercado.

@@ -1,7 +1,9 @@
 import { RiPauseCircleLine, RiPulseLine } from '@remixicon/react'
 import { useNow } from '@/shared/hooks/useNow'
+import { useTimeZone } from '@/shared/hooks/useTimeZone'
+import { dateTimeFormat } from '@/shared/lib/timeZone'
+import { TimeZoneSelect } from '@/shared/ui/TimeZoneSelect'
 import {
-  DISPLAY_TZ,
   formatCountdown,
   isForexOpen,
   londonNewYorkOverlaps,
@@ -18,18 +20,17 @@ import { InfoNote } from '@/shared/ui/InfoNote'
 
 const DAY_MS = 86_400_000
 
-const fmtClock = new Intl.DateTimeFormat('es-CO', { timeZone: DISPLAY_TZ, hour: '2-digit', minute: '2-digit', hour12: false })
-const fmtDate = new Intl.DateTimeFormat('es-CO', { timeZone: DISPLAY_TZ, weekday: 'long', day: 'numeric', month: 'long' })
-const fmtWeekday = new Intl.DateTimeFormat('es-CO', { timeZone: DISPLAY_TZ, weekday: 'short' })
+const clockFormat = (timeZone: string) =>
+  dateTimeFormat(timeZone, { hour: '2-digit', minute: '2-digit', hour12: false })
 
-/** "Hoy", "Mañana" o el día de la semana (en hora de Bogotá). */
-function dayLabel(date: Date, now: Date): string {
-  const a = zonedParts(date, DISPLAY_TZ)
-  const b = zonedParts(now, DISPLAY_TZ)
+/** "Hoy", "Mañana" o el día de la semana (en la zona horaria del usuario). */
+function dayLabel(date: Date, now: Date, timeZone: string): string {
+  const a = zonedParts(date, timeZone)
+  const b = zonedParts(now, timeZone)
   const diff = Math.round((Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(b.year, b.month - 1, b.day)) / DAY_MS)
   if (diff === 0) return 'Hoy'
   if (diff === 1) return 'Mañana'
-  return fmtWeekday.format(date)
+  return dateTimeFormat(timeZone, { weekday: 'short' }).format(date)
 }
 
 /** Segmentos de un intervalo dentro del día [dayStart, dayStart + 24 h), en % del ancho. */
@@ -49,13 +50,15 @@ const HOUR_TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24]
 /** Tarjeta "Sesiones del mercado": reloj, sesiones abiertas, línea de 24 h y horas clave. */
 export function MarketSessions() {
   const now = useNow()
+  const { timeZone, city, offsetLabel } = useTimeZone()
+  const fmtClock = clockFormat(timeZone)
   const forexOpen = isForexOpen(now)
   const statuses = sessionStatuses(now)
   const phase = marketPhase(statuses, forexOpen)
 
-  // Día actual en hora de Bogotá (00:00 → 24:00).
-  const today = zonedParts(now, DISPLAY_TZ)
-  const dayStart = zonedTimeToUtc(today.year, today.month, today.day, 0, 0, DISPLAY_TZ).getTime()
+  // Día actual en la zona del usuario (00:00 → 24:00).
+  const today = zonedParts(now, timeZone)
+  const dayStart = zonedTimeToUtc(today.year, today.month, today.day, 0, 0, timeZone).getTime()
   const dayStartDate = new Date(dayStart)
   const dayEndDate = new Date(dayStart + DAY_MS)
   const nowPct = ((now.getTime() - dayStart) / DAY_MS) * 100
@@ -84,14 +87,15 @@ export function MarketSessions() {
   const keyTimes = upcomingKeyTimes(now)
 
   return (
-    <Card title="Sesiones del mercado (hora de Bogotá)">
+    <Card title="Sesiones del mercado" action={<TimeZoneSelect />}>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {/* Estado + línea de 24 h */}
         <section aria-label="Sesiones de hoy" className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-3xl font-semibold tabular-nums text-slate-100">{fmtClock.format(now)}</p>
-              <p className="text-xs capitalize text-slate-400">{fmtDate.format(now)} · Bogotá (UTC−5)</p>
+              <p className="text-xs capitalize text-slate-400">{dateTimeFormat(timeZone, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)} · {city} (
+                {offsetLabel})</p>
             </div>
             <p
               className={`glass-inset flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm ${forexOpen ? 'text-slate-200' : 'text-slate-400'}`}
@@ -181,7 +185,7 @@ export function MarketSessions() {
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-sm font-medium text-slate-200">{def.name}</p>
                   <p className="shrink-0 text-sm tabular-nums text-slate-100">
-                    <span className="text-xs text-slate-500">{dayLabel(at, now)} </span>
+                    <span className="text-xs text-slate-500">{dayLabel(at, now, timeZone)} </span>
                     {fmtClock.format(at)}
                   </p>
                 </div>
@@ -195,8 +199,8 @@ export function MarketSessions() {
         </section>
       </div>
       <InfoNote label="Sobre los horarios" className="mt-3">
-        Horarios habituales de cada centro en su hora local, convertidos a Bogotá con el horario de verano de cada
-        país. Las decisiones de la Fed y del BCE solo ocurren en días de reunión; consulta el calendario económico.
+        Horarios habituales de cada centro en su hora local, convertidos a tu zona horaria ({city}, {offsetLabel}) con
+        el horario de verano de cada país. Puedes cambiarla con el selector de arriba. Las decisiones de la Fed y del BCE solo ocurren en días de reunión; consulta el calendario económico.
       </InfoNote>
     </Card>
   )

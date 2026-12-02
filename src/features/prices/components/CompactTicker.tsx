@@ -3,6 +3,7 @@ import type { PriceApiResponse } from '@/shared/types'
 import { dailyQuote } from '@/features/prices/lib/quote'
 import { changeText, DIRECTION_ICON, DIRECTION_STYLE, fmtPrice, quoteStatusText } from './quoteStyle'
 import { TrendBorder } from '@/shared/ui/TrendBorder'
+import { useTimeZone } from '@/shared/hooks/useTimeZone'
 
 interface CompactTickerProps {
   prices: PriceApiResponse | null
@@ -18,6 +19,7 @@ interface CompactTickerProps {
  */
 export function CompactTicker({ prices }: CompactTickerProps) {
   const [open, setOpen] = useState(false)
+  const { timeZone } = useTimeZone()
   const lastPointer = useRef<string>('mouse')
   const detailsId = useId()
   const quote = prices ? dailyQuote(prices) : null
@@ -101,7 +103,7 @@ export function CompactTicker({ prices }: CompactTickerProps) {
                   <Stat label="Máximo" value={quote.high === null ? '—' : fmtPrice(quote.high)} />
                   <Stat label="Mínimo" value={quote.low === null ? '—' : fmtPrice(quote.low)} />
                 </dl>
-                <p className="text-slate-500">{quoteStatusText(quote, prices)}</p>
+                <p className="text-slate-500">{quoteStatusText(quote, prices, timeZone)}</p>
               </div>
             </div>
           </div>

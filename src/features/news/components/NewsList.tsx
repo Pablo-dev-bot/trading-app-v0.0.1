@@ -2,6 +2,8 @@ import { RiRefreshLine } from '@remixicon/react'
 import type { ReactNode } from 'react'
 import type { ClassifiedNews, ImpactLevel, Region, Sentiment } from '@/shared/types'
 import { Card, Skeleton } from '@/shared/ui/Card'
+import { useTimeZone } from '@/shared/hooks/useTimeZone'
+import { dateTimeFormat } from '@/shared/lib/timeZone'
 
 interface NewsListProps {
   news: ClassifiedNews[]
@@ -17,18 +19,11 @@ interface NewsListProps {
   emptyMessage?: string
 }
 
-/** Formato de hora en la zona horaria de Bogotá. */
-const timeFormatter = new Intl.DateTimeFormat('es-CO', {
-  timeZone: 'America/Bogota',
-  day: '2-digit',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-})
-
-function formatTime(iso: string): string {
-  return timeFormatter.format(new Date(iso))
+/** Fecha y hora de una noticia en la zona horaria del usuario: "01 dic, 15:17". */
+function formatTime(iso: string, timeZone: string): string {
+  return dateTimeFormat(timeZone, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(
+    new Date(iso),
+  )
 }
 
 /** Etiqueta de color según el efecto sobre el EUR/USD. */
@@ -77,6 +72,7 @@ export function NewsList({
   footer,
   emptyMessage = 'No hay noticias relevantes en este momento.',
 }: NewsListProps) {
+  const { timeZone, city } = useTimeZone()
   const visible = limit === undefined ? news : news.slice(0, limit)
 
   const refreshButton = (
@@ -94,7 +90,7 @@ export function NewsList({
   return (
     <Card title="Noticias EUR/USD" action={refreshButton} className="h-full">
       {fetchedAt && (
-        <p className="mb-3 text-xs text-slate-500">Actualizado: {formatTime(fetchedAt)} (hora Bogotá)</p>
+        <p className="mb-3 text-xs text-slate-500">Actualizado: {formatTime(fetchedAt, timeZone)} (hora de {city})</p>
       )}
 
       {error && (
@@ -140,7 +136,7 @@ export function NewsList({
                   <span aria-hidden="true">·</span>
                   <span>{item.source}</span>
                   <span aria-hidden="true">·</span>
-                  <time dateTime={item.publishedAt}>{formatTime(item.publishedAt)}</time>
+                  <time dateTime={item.publishedAt}>{formatTime(item.publishedAt, timeZone)}</time>
                 </div>
               </li>
             )

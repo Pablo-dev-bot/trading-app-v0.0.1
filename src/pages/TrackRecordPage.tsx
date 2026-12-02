@@ -21,6 +21,8 @@ import {
   type Ratio,
   type TrackingStats,
 } from '@/features/tracking/lib/tracking'
+import { useTimeZone } from '@/shared/hooks/useTimeZone'
+import { dateTimeFormat } from '@/shared/lib/timeZone'
 
 const pct = (x: number) => `${Math.round(x * 100)} %`
 const rate = (r: Ratio) => (r.total ? pct(r.hits / r.total) : '—')
@@ -55,6 +57,10 @@ function RaceCell({ race }: { race: RaceResult }) {
 export function TrackRecordPage() {
   const { tracking } = useMarketData()
   const { stats, records, latestPending } = tracking
+  const { timeZone, city } = useTimeZone()
+  // Las sesiones se evalúan a las 00:00 UTC: esa hora en la zona del usuario.
+  const utcMidnight = new Date(Date.UTC(2000, 0, 1))
+  const evaluationTime = dateTimeFormat(timeZone, { hour: '2-digit', minute: '2-digit', hour12: false }).format(utcMidnight)
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
@@ -82,7 +88,7 @@ export function TrackRecordPage() {
         <Card title="Aún no hay predicciones evaluadas">
           <p className="text-sm text-slate-400">
             La primera evaluación aparecerá cuando termine la sesión de la primera predicción guardada. Vuelve a
-            abrir FX Pulse después de las 00:00 UTC (19:00 en Bogotá). Cuantos más días se acumulen, más fiables
+            abrir FX Pulse después de las 00:00 UTC ({evaluationTime} en {city}). Cuantos más días se acumulen, más fiables
             serán los porcentajes.
           </p>
         </Card>

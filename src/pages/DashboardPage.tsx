@@ -104,7 +104,7 @@ export function DashboardPage() {
         stats={tracking.stats}
       />
 
-      {/* Sesiones del mercado y horas clave (hora de Bogotá) */}
+      {/* Sesiones del mercado y horas clave (en la zona horaria del usuario) */}
       <MarketSessions />
 
       {/* Centro: gráfico grande · Lateral (abajo en móvil): noticias */}

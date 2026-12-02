@@ -1,4 +1,6 @@
 import { useTradingViewWidget } from '@/features/charts/hooks/useTradingViewWidget'
+import { useTimeZone } from '@/shared/hooks/useTimeZone'
+import { tradingViewTimeZone } from '@/shared/lib/timeZone'
 
 export interface TradingViewChartProps {
   /** Símbolo de TradingView, por defecto el EUR/USD de FX. */
@@ -20,11 +22,13 @@ export function TradingViewChart({
   interval = '60',
   theme = 'dark',
 }: TradingViewChartProps) {
+  const { timeZone } = useTimeZone()
   const containerRef = useTradingViewWidget(SCRIPT_SRC, {
     autosize: true,
     symbol,
     interval,
-    timezone: 'America/Bogota',
+    // Zona del usuario (o una equivalente de la lista que admite TradingView).
+    timezone: tradingViewTimeZone(timeZone),
     theme,
     style: '1', // velas
     locale: 'es',

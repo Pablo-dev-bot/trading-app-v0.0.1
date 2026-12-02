@@ -14,7 +14,7 @@ export function Card({ title, action, children, className = '' }: CardProps) {
     <section
       className={`flex min-w-0 flex-col glass rounded-2xl ${className}`}
     >
-      <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-white/10 px-4 py-3">
         <h2 className="text-sm font-semibold tracking-wide text-slate-200">{title}</h2>
         {action}
       </header>
