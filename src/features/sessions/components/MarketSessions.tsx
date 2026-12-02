@@ -124,10 +124,13 @@ export function MarketSessions() {
                   <p className="text-xs text-slate-500">{row.sub}</p>
                 </div>
                 <div className="relative h-5 rounded bg-white/5" aria-hidden="true">
-                  {row.segs.map((s) => (
+                  {/* Clave estable (orden en el día): al cambiar de zona horaria la barra se desliza y
+                      cambia de ancho hasta su nueva posición en vez de recrearse. Las que aparecen
+                      lo hacen con un fundido (starting:). Pocas barras: animar left/width es barato. */}
+                  {row.segs.map((s, index) => (
                     <div
-                      key={s.left}
-                      className={`absolute inset-y-0.5 rounded-sm ${
+                      key={index}
+                      className={`absolute inset-y-0.5 rounded-sm transition-[left,width,opacity,background-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] starting:opacity-0 motion-reduce:transition-none ${
                         row.overlap
                           ? 'bg-slate-300/45'
                           : row.open
@@ -137,7 +140,11 @@ export function MarketSessions() {
                       style={{ left: `${String(s.left)}%`, width: `${String(s.width)}%` }}
                     />
                   ))}
-                  <div className="absolute -inset-y-1 w-0.5 bg-white" style={{ left: `${String(nowPct)}%` }} />
+                  {/* Línea "Ahora": se desliza al cambiar de zona horaria y avanza suave con el tiempo */}
+                  <div
+                    className="absolute -inset-y-1 w-0.5 bg-white transition-[left] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                    style={{ left: `${String(nowPct)}%` }}
+                  />
                 </div>
                 <p className={`hidden text-xs sm:block ${row.open ? 'text-slate-200' : 'text-slate-500'}`}>
                   {row.overlap ? (row.open ? 'Ahora: máxima liquidez' : 'Más liquidez del día') : row.status}
