@@ -41,8 +41,17 @@ function saveChartView(view: ChartView): void {
 export function DashboardPage() {
   const { data, loading, error, refetch, classified, verdict, prices, forecast, tracking } = useMarketData()
   const [chartView, setChartView] = useState<ChartView>(readChartView)
+  // Gráficos ya montados. Cada uno se monta la primera vez que se pide (o al pasar el cursor /
+  // tocar su pestaña, para que vaya cargando antes del clic) y después solo se oculta: cambiar
+  // de pestaña es instantáneo y TradingView no se vuelve a descargar.
+  const [mountedViews, setMountedViews] = useState<ReadonlySet<ChartView>>(() => new Set([chartView]))
+
+  const warmView = (view: ChartView) => {
+    setMountedViews((prev) => (prev.has(view) ? prev : new Set(prev).add(view)))
+  }
 
   const selectView = (view: ChartView) => {
+    warmView(view)
     setChartView(view)
     saveChartView(view)
   }
@@ -62,6 +71,16 @@ export function DashboardPage() {
           aria-selected={chartView === view}
           onClick={() => {
             selectView(view)
+          }}
+          // Precarga: el ratón llega a la pestaña (o el dedo la toca) un instante antes del clic.
+          onPointerEnter={() => {
+            warmView(view)
+          }}
+          onPointerDown={() => {
+            warmView(view)
+          }}
+          onFocus={() => {
+            warmView(view)
           }}
           className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
             chartView === view ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-100'
@@ -110,12 +129,18 @@ export function DashboardPage() {
       {/* Centro: gráfico grande · Lateral (abajo en móvil): noticias */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
         <Card title="Gráfico EUR/USD · EMA 20 / EMA 50" action={viewTabs}>
-          {chartView === 'zonas' ? (
-            <Suspense fallback={<Skeleton className="h-[460px] w-full sm:h-[560px] lg:h-[640px]" />}>
-              <ZonesChart prices={prices.data} forecast={forecast} loading={prices.loading} error={prices.error} />
-            </Suspense>
-          ) : (
-            <TradingViewChart symbol="FX:EURUSD" interval="60" theme="dark" />
+          {/* hidden = display:none: el gráfico oculto no se pinta, pero conserva su estado */}
+          {mountedViews.has('zonas') && (
+            <div role="tabpanel" aria-label="Con zonas (FX Pulse)" hidden={chartView !== 'zonas'}>
+              <Suspense fallback={<Skeleton className="h-[460px] w-full sm:h-[560px] lg:h-[640px]" />}>
+                <ZonesChart prices={prices.data} forecast={forecast} loading={prices.loading} error={prices.error} />
+              </Suspense>
+            </div>
+          )}
+          {mountedViews.has('tradingview') && (
+            <div role="tabpanel" aria-label="TradingView en vivo" hidden={chartView !== 'tradingview'}>
+              <TradingViewChart symbol="FX:EURUSD" interval="60" theme="dark" />
+            </div>
           )}
         </Card>
         <div className="lg:max-h-[780px] lg:overflow-y-auto lg:rounded-2xl">
