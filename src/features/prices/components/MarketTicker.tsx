@@ -3,6 +3,7 @@ import type { PriceApiResponse } from '@/shared/types'
 import { dailyQuote, type DailyQuote } from '@/features/prices/lib/quote'
 import { Skeleton } from '@/shared/ui/Card'
 import { changeText, DIRECTION_ICON, DIRECTION_STYLE, fmtPrice, quoteStatusText } from './quoteStyle'
+import { TrendBorder } from '@/shared/ui/TrendBorder'
 
 interface MarketTickerProps {
   prices: PriceApiResponse | null
@@ -44,12 +45,12 @@ export function MarketTicker({ prices, loading, error }: MarketTickerProps) {
   }, [])
 
   return (
-    // trend-border: arco de un cuarto del borde que gira; su color sigue la dirección del precio
+    // TrendBorder: arco de neón que gira por el borde; su color sigue la dirección del precio
     // del día (data-price-direction: verde si sube, rojo si baja, naranja sin cambios).
     <section
       ref={sectionRef}
       aria-label="Cotización EUR/USD"
-      className="glass trend-border rounded-2xl px-5 py-4"
+      className="market-ticker glass rounded-2xl px-5 py-4"
       data-price-direction={quote?.direction}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
@@ -79,6 +80,7 @@ export function MarketTicker({ prices, loading, error }: MarketTickerProps) {
           <QuoteBody quote={quote} prices={prices} />
         )}
       </div>
+      <TrendBorder />
     </section>
   )
 }

@@ -2,6 +2,7 @@ import { useId, useRef, useState, type FocusEvent, type PointerEvent } from 'rea
 import type { PriceApiResponse } from '@/shared/types'
 import { dailyQuote } from '@/features/prices/lib/quote'
 import { changeText, DIRECTION_ICON, DIRECTION_STYLE, fmtPrice, quoteStatusText } from './quoteStyle'
+import { TrendBorder } from '@/shared/ui/TrendBorder'
 
 interface CompactTickerProps {
   prices: PriceApiResponse | null
@@ -60,7 +61,7 @@ export function CompactTicker({ prices }: CompactTickerProps) {
         }`}
       >
         <div
-          className={`glass glass-float trend-border transition-[border-radius] duration-300 ${open ? 'rounded-2xl' : 'rounded-[1.25rem]'}`}
+          className={`glass glass-float transition-[border-radius] duration-300 ${open ? 'rounded-2xl' : 'rounded-[1.25rem]'}`}
           data-price-direction={quote.direction}
         >
           <button
@@ -104,6 +105,7 @@ export function CompactTicker({ prices }: CompactTickerProps) {
               </div>
             </div>
           </div>
+          <TrendBorder />
         </div>
       </div>
     </div>
