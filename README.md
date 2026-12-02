@@ -228,6 +228,11 @@ cerrado: no permite dibujar líneas desde la app. Por eso el panel tiene un sele
   pivotes y rango del 68 % de hoy), cada una con su etiqueta en el eje.
 - **TradingView en vivo**: el widget original, con precio en tiempo real y todas sus herramientas.
 
+Para cambiar entre los dos, pulsa la tecla **G** (o las pestañas). Cada gráfico se carga la primera vez que se
+muestra (o al pasar el cursor por su pestaña) y luego se conserva oculto, así el cambio es instantáneo. El
+atajo no actúa mientras escribes en un campo ni si el foco está dentro del gráfico de TradingView (el
+iframe se queda con las teclas): haz clic fuera de él primero.
+
 La app vuelve a pedir noticias y precios **cada 5 minutos** (`useAutoRefresh`, en pausa con la pestaña
 oculta): el veredicto, las zonas y las líneas del gráfico se recalculan solos. Las líneas son solo una
 referencia visual: la app no ejecuta órdenes. Lightweight Charts se carga bajo demanda (`React.lazy`).
